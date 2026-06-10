@@ -73,10 +73,16 @@ export default function DashboardPage() {
     navigate("/");
   };
 
-  useEffect(() => {
-    fetchUsername();
-    fetchFlights(1);
-  }, []);
+useEffect(() => {
+  const init = async () => {
+    await Promise.all([
+      fetchUsername(),
+      fetchFlights(1),
+    ]);
+  };
+
+  init();
+}, []);
 
   return (
     <div className="min-h-screen bg-slate-100">
