@@ -9,7 +9,7 @@ import DashboardPage from "./pages/Dashboard";
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/flight-dashboard-react-ts">
       <Routes>
 
         <Route
