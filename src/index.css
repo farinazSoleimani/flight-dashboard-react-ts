@@ -5,3 +5,64 @@ body {
   padding: 0;
   box-sizing: border-box;
 }
+
+.flight-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 260px;
+  padding: 32px 16px;
+  color: #334155;
+  text-align: center;
+}
+
+.flight-loading__icon {
+  font-size: 36px;
+  animation: flight-bob 1.2s ease-in-out infinite;
+}
+
+.flight-loading__track {
+  width: min(240px, 70%);
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.flight-loading__progress {
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: #3b82f6;
+  animation: flight-progress 1.4s ease-in-out infinite;
+}
+
+.flight-loading p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.flight-loading span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+@keyframes flight-progress {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(350%); }
+}
+
+@keyframes flight-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-loading__icon,
+  .flight-loading__progress {
+    animation: none;
+  }
+}

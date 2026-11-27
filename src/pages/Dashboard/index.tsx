@@ -15,7 +15,8 @@ export default function DashboardPage() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
-
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -30,7 +31,13 @@ export default function DashboardPage() {
     }
   };
 
-  const fetchFlights = async (currentPage: number) => {
+  const fetchFlights = async (currentPage: number): Promise<boolean> => {
+    if (currentPage === 1) {
+      setIsLoading(true);
+    } else {
+      setIsLoadingMore(true);
+    }
+
     try {
       const response = await getFlights(currentPage, 3);
 
@@ -46,17 +53,29 @@ export default function DashboardPage() {
       setFlights((prev) =>
         currentPage === 1 ? flightsWithId : [...prev, ...flightsWithId],
       );
+
+      return true;
     } catch (error) {
       console.error("Failed to fetch flights", error);
+      return false;
+    } finally {
+      if (currentPage === 1) {
+        setIsLoading(false);
+      } else {
+        setIsLoadingMore(false);
+      }
     }
   };
 
   const handleLoadMore = async () => {
+    if (isLoadingMore) return;
+
     const nextPage = page + 1;
+    const success = await fetchFlights(nextPage);
 
-    await fetchFlights(nextPage);
-
-    setPage(nextPage);
+    if (success) {
+      setPage(nextPage);
+    }
   };
 
   const handleLogout = async () => {
@@ -73,16 +92,13 @@ export default function DashboardPage() {
     navigate("/");
   };
 
-useEffect(() => {
-  const init = async () => {
-    await Promise.all([
-      fetchUsername(),
-      fetchFlights(1),
-    ]);
-  };
+  useEffect(() => {
+    const init = async () => {
+      await Promise.all([fetchUsername(), fetchFlights(1)]);
+    };
 
-  init();
-}, []);
+    init();
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-100">
@@ -156,25 +172,47 @@ useEffect(() => {
         </div>
 
         {/* Flights */}
-        <div
-          className="
-            grid
-            grid-cols-1
-            sm:grid-cols-2
-            lg:grid-cols-3
-            gap-6
-            items-start
-          ">
-          {displayedFlights.map((flight) => (
-            <FlightCard key={flight.id} flight={flight} />
-          ))}
-        </div>
+
+        {/* Flights */}
+        {isLoading ? (
+          <div
+            className="flex min-h-64 flex-col items-center justify-center gap-4"
+            role="status"
+            aria-live="polite">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+
+            <p className="text-sm font-medium text-slate-500">
+              Loading flights...
+            </p>
+          </div>
+        ) : flights.length === 0 ? (
+          <div className="flex min-h-64 items-center justify-center">
+            <p className="text-slate-500">
+              Unable to load flights. Please try again.
+            </p>
+          </div>
+        ) : (
+          <div
+            className="
+      grid
+      grid-cols-1
+      sm:grid-cols-2
+      lg:grid-cols-3
+      gap-6
+      items-start
+    ">
+            {displayedFlights.map((flight) => (
+              <FlightCard key={flight.id} flight={flight} />
+            ))}
+          </div>
+        )}
 
         {/* Load More */}
         {flights.length < total && (
           <div className="mt-10 flex justify-center">
             <button
               onClick={handleLoadMore}
+              disabled={isLoadingMore}
               className="
                 rounded-xl
                 bg-blue-600
@@ -184,8 +222,9 @@ useEffect(() => {
                 text-white
                 transition
                 hover:bg-blue-700
+disabled:cursor-not-allowed disabled:opacity-60
               ">
-              Load More
+              {isLoadingMore ? "Loading..." : "Load More"}
             </button>
           </div>
         )}
