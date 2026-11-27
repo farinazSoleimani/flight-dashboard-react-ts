@@ -1,7 +1,8 @@
+
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:3001",
+  baseURL: "https://flight-dashboard-api-68gx.onrender.com",
 });
 
 api.interceptors.request.use((config) => {

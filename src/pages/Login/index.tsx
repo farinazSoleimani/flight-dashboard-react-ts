@@ -132,27 +132,6 @@ export default function LoginPage() {
                 ? "Loading..."
                 : "Login"}
             </button>
-
-            <div className="bg-slate-50 border rounded-lg p-3 text-sm text-slate-600">
-              <p>
-                Demo Credentials
-              </p>
-
-              <p>
-                Username:
-                <span className="font-semibold ml-1">
-                  admin
-                </span>
-              </p>
-
-              <p>
-                Password:
-                <span className="font-semibold ml-1">
-                  123456
-                </span>
-              </p>
-            </div>
-
           </div>
         </div>
       </div>
